@@ -1,6 +1,7 @@
 node_modules/
 dist/
 public/index.html
+public/social.jpg
 public/forma.css
 public/headkit.css
 public/app.js
