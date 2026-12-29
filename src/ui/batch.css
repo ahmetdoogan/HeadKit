@@ -1,0 +1,128 @@
+/* Player selection and batch portraits */
+#toast{pointer-events:none}
+.primary-nav{gap:clamp(13px,1.55vw,28px)}
+@media(min-width:861px) and (max-width:1140px){
+ .topbar{gap:13px;padding-inline:16px}
+ .primary-nav{gap:10px}
+ .primary-nav button{font-size:13px;gap:6px}
+ .primary-nav button>svg,.toolbar .open-file{display:none}
+ .export-button{padding-inline:13px;margin-left:5px}
+}
+@media(max-width:860px){
+ .primary-nav{gap:2px}
+ .primary-nav [data-action=studio]{display:none}
+}
+@media(max-width:620px){
+ .primary-nav{gap:0}
+ .topbar{gap:4px;padding-inline:10px}
+}
+@media(max-width:490px){
+ .export-button span{display:none}
+ .export-button{padding-inline:10px}
+}
+@media(max-width:365px){
+ .primary-nav button{width:26px}
+ .toolbar .icon-button{width:25px}
+ .export-button{margin-left:2px;padding-inline:8px}
+}
+#batch-form,.squad-bulk,.batch-checks,.batch-count,.batch-meter,.pack-summary,.pack-faces{
+ display:flex;align-items:center
+}
+#batch-form{flex:none;gap:26px;margin:20px var(--gap) 0}
+#batch-form .batch-count{position:relative;justify-self:start;gap:12px}
+#batch-form .batch-count label{font-size:13px;margin:0;color:#f0f0f3}
+#batch-form input[type=number]{width:91px;height:40px;padding:0 38px 0 11px;appearance:textfield;-moz-appearance:textfield;font-weight:800;font-size:15px}
+#batch-form input::-webkit-inner-spin-button{appearance:none}
+#batch-limit{position:absolute;right:11px;pointer-events:none;font-size:12px;color:var(--sub)}
+.batch-checks{gap:20px}
+.batch-checks label{margin:0}
+#batch-generate{margin-left:auto;min-width:110px;min-height:40px}
+.squad-bulk{flex:none;gap:17px;margin:9px var(--gap) 0;min-height:34px;color:var(--sub);font-size:12px}
+.squad-bulk button,.batch-meter button{min-height:32px;font-size:12px;color:var(--sub)}
+.squad-bulk button:hover,.batch-meter button:hover{color:white}
+.squad-bulk #toggle-visible{color:#ecebf2}
+#selection-count{color:#fff;font-weight:770}
+#clear-picks,#clear-batch{margin-left:auto}
+#clear-batch[data-confirm]{color:#ff9098}
+.batch-meter{margin:8px var(--gap);gap:20px;flex:none}
+.squad-bulk:not([hidden])~.squad-body{padding-top:10px}
+.squad-dialog .squad-body{min-height:0;flex:auto}
+.roster-tile{isolation:isolate}
+.roster-tile .row-check,.roster-tile .manage{width:29px;height:29px;padding:0;position:absolute;top:7px;background:#111216bb;border-radius:8px;color:#fff}
+.row-check{left:7px;box-shadow:inset 0 0 0 1.3px #ffffff91}
+.row-check[aria-pressed=false] svg{opacity:0}
+.row-check:hover{box-shadow:inset 0 0 0 2px #fff}
+.roster-tile .row-check[aria-pressed=true]{color:#16216e;background:var(--hi);box-shadow:0 1px 5px #0002}
+.roster-tile.selected .roster-pic::after{border:3px solid var(--hi)}
+.roster-tile .save-as{left:auto;right:40px}
+.roster-tile .edit-pick{right:7px}
+.roster-tile:has(.manage) .roster-pic>span{display:none}
+.roster-tile .manage:hover{background:#151619}
+.roster-tile .discard-check{z-index:2}
+.batch-intro{grid-column:1/-1;text-align:center;padding:38px 8px 22px}
+.batch-intro p{max-width:360px;margin:9px auto;font-size:13px}
+.batch-fan{display:flex;isolation:isolate;align-items:end;justify-content:center;margin:2px 0 28px}
+.batch-fan img{width:116px;aspect-ratio:1;border-radius:17px;box-shadow:0 7px 20px #0004,0 0 0 3px #191a1e}
+.batch-fan img:first-child{transform:rotate(-11deg) translateY(8px)}
+.batch-fan img:nth-child(2){z-index:1;width:126px;margin-inline:-17px}
+.batch-fan img:last-child{transform:rotate(11deg) translateY(8px)}
+#batch-help{font-size:12px;margin:2px auto}
+.pack-content{padding:0 var(--gap) 20px}
+.pack-summary{gap:16px;margin:4px 0 22px}
+.pack-faces{padding-left:8px}
+.pack-faces img{width:46px;aspect-ratio:1;object-fit:cover;border-radius:100%;margin-left:-8px;box-shadow:0 0 0 2px #191a1e}
+#pack-caption{margin:10px 0 15px;font-size:12.5px}
+#pack-status:not(:empty){margin-top:18px;font-size:13px}
+#pack-status .job-progress span{color:var(--white)}
+@media(max-width:800px){
+ #batch-form{display:grid;grid-template-columns:1fr auto;gap:16px}
+ .batch-checks{grid-area:2 / 1 / 3 / 3}
+ .squad-dialog .dialog-top{gap:10px}
+ .squad-dialog .sub-tabs{gap:15px}
+ .squad-dialog .sub-tabs button{font-size:13px;gap:5px}
+}
+@media(max-width:650px){
+ .squad-dialog .dialog-top{flex-direction:column-reverse;align-items:stretch;gap:4px}
+ .squad-dialog .find-player{width:100%;margin-bottom:0}
+ .squad-dialog .sub-tabs{height:43px;justify-content:space-between;gap:10px}
+ .squad-dialog .sub-tabs b{display:none}
+ .squad-dialog .sub-tabs button{font-size:12px}
+ #batch-form{margin-top:13px;gap:10px 7px}
+ #batch-form .batch-count{gap:7px}
+ #batch-form .batch-count label,.batch-checks label{font-size:12px}
+ #batch-form input[type=number]{width:77px;font-size:16px;height:37px;padding:0 34px 0 9px}
+ #batch-limit{right:8px}
+ .batch-checks{gap:14px}
+ .batch-checks label{gap:6px;min-height:32px}
+ #batch-generate{min-width:80px;min-height:37px;font-size:12px;padding:0 13px}
+ .squad-bulk{gap:9px;margin-top:4px;min-height:32px}
+ .squad-bulk,.squad-bulk button{font-size:11.5px}
+ .squad-bulk button{gap:5px}
+ .roster-tile .row-check,.roster-tile .manage{top:4px;width:26px;height:26px;border-radius:7px}
+ .row-check{left:4px}
+ .roster-tile .save-as{right:34px}
+ .roster-tile .discard,.roster-tile .edit-pick{right:4px}
+ .batch-intro{padding:25px 0 2px}
+ .batch-intro h3{font-size:15px}
+ .batch-intro p,#batch-help{font-size:11.5px}
+ .batch-fan img{width:24vw;max-width:110px}
+ .batch-fan img:nth-child(2){width:27vw;max-width:121px}
+ .pack-faces img{width:36px}
+ .pack-summary h3{font-size:15px}
+}
+@media(max-width:370px){
+ .batch-checks{gap:9px}
+ .batch-checks label,.squad-bulk,.squad-bulk button{font-size:10.5px}
+ .squad-dialog .sub-tabs button{font-size:11px}
+ .squad-dialog .sub-tabs{gap:6px}
+ .batch-checks input{width:15px;height:15px}
+ .pack-summary{gap:10px}
+}
+@media(max-height:560px){
+ .squad-dialog .squad-body{min-height:145px}
+ #batch-form{margin-top:9px}
+ .squad-bulk{margin-top:4px}
+}
+
+#batch-generate,#download-group,#pack-start{background:var(--blue);color:white}
+#batch-generate:hover,#download-group:hover,#pack-start:hover{background:#3d58f1}

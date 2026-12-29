@@ -1,0 +1,29 @@
+{
+  "name": "headkit",
+  "version": "0.1.0",
+  "description": "Draw, customize and animate expressive football portraits with Three.js.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "node tools/build.js",
+    "prestart": "npm run build",
+    "start": "node tools/server.js",
+    "test": "node tests/casting.js && node tests/motion.js && node tests/mesh.js && node tests/shuffle-plus.js && node tests/batch.js && node tests/wink.js",
+    "offline": "npm run build && node tools/offline.js",
+    "thumbs": "node --expose-gc tools/thumbs.js"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "lucide": "^1.96.0",
+    "mediabunny": "^1.66.8",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "esbuild": "^0.28.2"
+  }
+}

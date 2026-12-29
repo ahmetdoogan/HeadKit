@@ -1,0 +1,11 @@
+node_modules/
+dist/
+public/index.html
+public/forma.css
+public/headkit.css
+public/app.js
+public/worker.js
+*.log
+.DS_Store
+.env
+.env.*

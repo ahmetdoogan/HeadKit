@@ -1,0 +1,16 @@
+#shuffle-background{
+  width:100%;margin-top:12px;padding:12px 14px;justify-content:space-between;
+  text-align:left;background:#222328;border:1px solid #33343a;border-radius:10px
+}
+#shuffle-background:hover{border-color:#686971}
+#shuffle-background span{flex:1;min-width:0}
+#shuffle-background b{display:block;font-size:13px}
+#shuffle-background small{display:block;margin-top:3px;color:var(--sub);font-size:12px;font-weight:500;line-height:1.4}
+#shuffle-background .switch{flex:none}
+#shuffle-background[aria-checked=true] .switch{background:var(--accent)}
+#shuffle-background[aria-checked=true] .switch::before{left:19px}
+@media(max-width:445px),(max-height:560px){
+  #shuffle-background{padding:9px 10px;margin-top:8px}
+  #shuffle-background b{font-size:12px}
+  #shuffle-background small{font-size:11px}
+}
