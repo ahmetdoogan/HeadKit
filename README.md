@@ -10,16 +10,18 @@ The current editor is in Turkish. The steps below include the exact button label
 
 ## Run locally
 
-Use Node.js 22.12 or later and npm. From the project directory run
+Use Node.js 22.12 or later, npm and a browser with WebGL 2 support. If you already have the source, run the last two commands from the project directory.
 
 ```sh
+git clone https://github.com/ahmetdoogan/HeadKit.git
+cd HeadKit
 npm ci
 npm start
 ```
 
 Open [localhost:3000](http://localhost:3000). The start command builds the app before serving it. Restart it after source changes.
 
-- **Offline copy** — Run `npm run offline` to build a single `dist/HeadKit.html` with the app, fonts, thumbnails and notices embedded. Use a current browser with WebGL 2. Some browsers restrict local file storage or downloads.
+- **Offline copy** — Run `npm run offline` to build a single `dist/HeadKit.html` with the app, fonts, thumbnails and notices embedded. Some browsers restrict local file storage or downloads.
 - **Static site** — Run `npm run build` and serve the contents of `public/` together over HTTP or HTTPS.
 - **Tests** — Run `npm test` for face generation, feature locks, expressions, motion, meshes, ZIP archives and the thumbnail inventory.
 
@@ -33,7 +35,7 @@ Open [localhost:3000](http://localhost:3000). The start command builds the app b
 
 ![Generated players selected for export](docs/batch.jpg)
 
-**Keep your work.** Generated previews last until you refresh or close the page. Saved players in **Kadrom** use local browser storage on this site. Save JSON backups before switching devices, clearing browser data or moving to a different site. To restore a player, extract its JSON from the ZIP and open it with **Dosya aç**.
+**Keep your work.** Generated previews last until you refresh or close the page. Saved players in **Kadrom** use local browser storage on this site. Save JSON backups before switching devices, clearing browser data or moving to a different site. To restore a player, extract its JSON from the ZIP and use the folder button (**Oyuncu dosyası aç**) in the studio toolbar.
 
 ## Output
 

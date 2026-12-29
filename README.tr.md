@@ -8,9 +8,11 @@ HeadKit, tarayıcıda futbolcu portreleri oluşturup canlandırabileceğin bir T
 
 ## Kurulum
 
-Node.js 22.12 veya daha yeni bir sürüm ve npm gerekiyor. Proje klasöründe şu komutları çalıştır.
+Node.js 22.12 veya daha yeni bir sürüm, npm ve WebGL 2 destekleyen bir tarayıcı kullan. Kaynak kodu zaten indirdiysen proje klasöründe son iki komutu çalıştırman yeterli.
 
 ```sh
+git clone https://github.com/ahmetdoogan/HeadKit.git
+cd HeadKit
 npm ci
 npm start
 ```
@@ -19,7 +21,7 @@ Tarayıcıda [localhost:3000](http://localhost:3000) adresini aç. Kaynak dosyal
 
 - `npm run offline` ile uygulamayı, yazı tiplerini ve lisansları tek bir `dist/HeadKit.html` dosyasına alabilirsin. Bazı tarayıcılar yerel dosyalarda kayıt ve indirmeyi kısıtlayabilir.
 - `npm run build` komutu web sürümünü hazırlar. Sunucunda `public/` klasörünün içeriğini birlikte sun.
-- `npm test` ile yüz üretimini, kilitleri, mimikleri, hareketi, 3B parçaları ZIP arşivlerini ve küçük görselleri kontrol edebilirsin.
+- `npm test` ile yüz üretimini, kilitleri, mimikleri, hareketi, 3B parçaları, ZIP arşivlerini ve küçük görselleri kontrol edebilirsin.
 
 ## İlk kadronu oluştur
 
@@ -33,7 +35,7 @@ Tarayıcıda [localhost:3000](http://localhost:3000) adresini aç. Kaynak dosyal
 
 ## Kayıt ve çıktı
 
-Üretim listesi sayfa kapanınca veya yenilenince silinir. **Kadrom** bu tarayıcıda ve aynı site adresinde saklanır. Cihaz değiştirmeden veya tarayıcı verilerini silmeden önce JSON yedeği al. ZIP içinden çıkardığın JSON dosyasını **Dosya aç** ile yeniden düzenleyebilirsin.
+Üretim listesi sayfa kapanınca veya yenilenince silinir. **Kadrom** bu tarayıcıda ve aynı site adresinde saklanır. Cihaz değiştirmeden veya tarayıcı verilerini silmeden önce JSON yedeği al. Bir oyuncuyu tekrar düzenlemek için ZIP içinden JSON dosyasını çıkar ve stüdyonun araç çubuğundaki klasör düğmesiyle (**Oyuncu dosyası aç**) aç.
 
 PNG için 512, 1024 veya 2048 piksel seçebilirsin. Toplu çıktıda oyuncular önden ve kendi mimikleriyle görünür. Tek bir oyuncuyu ekrandaki açıyla almak için **Dışa aktar** seçeneğini kullan. Çok sayıda oyuncuyu telefonda indirirken önce 512 pikseli dene.
 
