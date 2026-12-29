@@ -1,18 +1,26 @@
 import {icon,esc,btn,$,$$,toast} from './design.js'
-import {groups} from '../art/catalog.js'
+import {groups} from './options.js'
+import {t} from './i18n.js'
 import {interpolateKnot,templates,sampleTrack,cleanTrack,count,maxPoses} from '../art/track.js'
 import {cameraFor} from '../art/camera.js'
 import {perform} from '../art/performance.js'
 import {clamp} from '../art/paint.js'
 import {StudioView} from '../three.js'
 
+const templateTitles={
+  'Kameraya dönüş':'Face the camera',
+  'Gol sevinci':'Goal celebration',
+  'Sahayı tarama':'Scan the pitch',
+  'Portre dönüşü':'Head turn',
+  'Sakin portre':'Still portrait'
+}
 const copy=track=>track.map(k=>({...k}))
 const two=i=>String(i).padStart(2,'0')
 const code=frame=>two(Math.floor(frame/30))+':'+two(frame%30)
 const options=list=>list.map((s,i)=>'<option value="'+i+'">'+esc(s)+'</option>').join('')
 const dial=(k,label,lo,hi)=>'<label for="dial-'+k+'" class="story-dial"><span>'+label+'<output></output></span><input id="dial-'+k+'" type="range" data-dial="'+k+'" min="'+lo+'" max="'+hi+'"></label>'
 function dataText(key,n){
-  if(['intensity','hold'].includes(key))return '%'+n
+  if(['intensity','hold'].includes(key))return t('%'+n,n+'%')
   if(key==='frame')return code(n)
   if(key.startsWith('look'))return (n>0?'+':'')+n
   return n+'°'
@@ -21,20 +29,68 @@ export function openStory(layer){
   const {hist,run}=layer.api,c=hist.c,choices=templates(c)
   let track=copy(c.track||choices[0].keys)
   let actor={...c,track}
-  const motion=layer.open('story-dialog','Klip kurgusu',
-    '<div class="story-workspace"><div class="story-screen"><canvas id="story-canvas" aria-label="Baş açısını ayarlamak için duraklatıp sürükle."></canvas>'+
-    '<div class="story-badge">'+icon('Film',16)+'<span>12 sn · 30 kare/sn</span></div><div id="story-loading">'+icon('LoaderCircle',23)+'</div></div>'+
-    '<div id="keys-panel"><div class="story-heading">'+btn('k-prev','ChevronLeft','Önceki poz','',16)+'<strong id="key-name"></strong>'+btn('k-next','ChevronRight','Sonraki poz','',16)+btn('k-delete','Trash2','Pozu sil','',16)+'</div>'+
-    '<div class="key-scroll"><div class="pose-inputs"><div class="story-pick"><label for="dial-expression">Mimik</label><select id="dial-expression" data-dial="expression">'+options(groups.expression)+'</select></div>'+
-    dial('intensity','Şiddet',0,100)+dial('turn','Baş yönü',-26,26)+dial('nod','Baş eğimi',-9,9)+dial('lookX','Yatay bakış',-100,100)+dial('lookY','Dikey bakış',-100,100)+
-    '<div class="story-pick"><label for="dial-ease">Geçiş</label><select id="dial-ease" data-dial="ease">'+options(['Akıcı','Sabit hız','Hızlan','Yavaşla'])+'</select></div>'+dial('hold','Bekleme',0,93)+
-    '</div><div class="frame-input">'+dial('frame','Poz zamanı',0,359)+'</div></div></div></div>'+
-    '<div class="story-editor"><div class="story-toolbar">'+btn('clip-play','Play','Klibi oynat','',16)+btn('clip-start','RotateCcw','Başa dön','',16)+'<time id="clip-time">00:00</time>'+
-    '<div class="clip-stack">'+btn('clip-undo','Undo2','Klipte geri al','',16)+btn('clip-redo','Redo2','Klipte yinele','',16)+'</div>'+
-    '<select class="pill-select" aria-label="Klip şablonu" id="templates">'+options(choices.map(x=>x.title))+'<option value="-1" disabled>Özel klip</option></select>'+
-    '<button class="secondary-button" id="new-key">'+icon('Plus',16)+'Poz ekle</button></div>'+
-    '<div class="story-strip"><div id="beat-markers" class="beat-markers"></div><div class="scrub-track"><input aria-label="Klip konumu" type="range" id="timeline" min="0" max="359" value="0" step="1"></div><div id="ticks">'+Array.from({length:7},(_,i)=>'<span>'+two(2*i)+' sn</span>').join('')+'</div></div></div>'+
-    '<footer class="dialog-actions story-actions"><button class="clear-story" id="remove-clip" '+(!c.track?'hidden':'')+'>'+icon('Trash2',16)+'Klibi sil</button><button class="secondary-button" id="export-clip">'+icon('Download',16)+'Dışa aktar</button><button class="primary-button" id="keep-clip">'+icon('Check',17)+'Klibi kaydet</button></footer>')
+  const titles=choices.map(({title})=>t(title,templateTitles[title]??title))
+  const easing=t(['Akıcı','Sabit hız','Hızlan','Yavaşla'],['Smooth','Linear','Ease in','Ease out'])
+  const playLabel=t('Klibi oynat','Play clip')
+  const addLabel=t('Poz ekle','Add pose')
+  const motion=layer.open('story-dialog',t('Klip kurgusu','Clip editor'),`
+    <div class="story-workspace">
+      <div class="story-screen">
+        <canvas id="story-canvas" aria-label="${t('Baş açısını ayarlamak için duraklatıp sürükle.','Pause and drag to adjust the head angle.')}"></canvas>
+        <div class="story-badge">${icon('Film',16)}<span>${t('12 sn · 30 kare/sn','12 s · 30 fps')}</span></div>
+        <div id="story-loading">${icon('LoaderCircle',23)}</div>
+      </div>
+      <div id="keys-panel">
+        <div class="story-heading">
+          ${btn('k-prev','ChevronLeft',t('Önceki poz','Previous pose'),'',16)}
+          <strong id="key-name"></strong>
+          ${btn('k-next','ChevronRight',t('Sonraki poz','Next pose'),'',16)}
+          ${btn('k-delete','Trash2',t('Pozu sil','Delete pose'),'',16)}
+        </div>
+        <div class="key-scroll">
+          <div class="pose-inputs">
+            <div class="story-pick">
+              <label for="dial-expression">${t('Mimik','Expression')}</label>
+              <select id="dial-expression" data-dial="expression">${options(groups.expression)}</select>
+            </div>
+            ${dial('intensity',t('Şiddet','Intensity'),0,100)}
+            ${dial('turn',t('Baş yönü','Head turn'),-26,26)}
+            ${dial('nod',t('Baş eğimi','Head tilt'),-9,9)}
+            ${dial('lookX',t('Yatay bakış','Horizontal gaze'),-100,100)}
+            ${dial('lookY',t('Dikey bakış','Vertical gaze'),-100,100)}
+            <div class="story-pick">
+              <label for="dial-ease">${t('Geçiş','Easing')}</label>
+              <select id="dial-ease" data-dial="ease">${options(easing)}</select>
+            </div>
+            ${dial('hold',t('Bekleme','Hold'),0,93)}
+          </div>
+          <div class="frame-input">${dial('frame',t('Poz zamanı','Pose time'),0,359)}</div>
+        </div>
+      </div>
+    </div>
+    <div class="story-editor">
+      <div class="story-toolbar">
+        ${btn('clip-play','Play',playLabel,'',16)}
+        ${btn('clip-start','RotateCcw',t('Başa dön','Jump to start'),'',16)}
+        <time id="clip-time">00:00</time>
+        <div class="clip-stack">
+          ${btn('clip-undo','Undo2',t('Klipte geri al','Undo clip edit'),'',16)}
+          ${btn('clip-redo','Redo2',t('Klipte yinele','Redo clip edit'),'',16)}
+        </div>
+        <select class="pill-select" aria-label="${t('Klip şablonu','Clip template')}" id="templates">${options(titles)}<option value="-1" disabled>${t('Özel klip','Custom clip')}</option></select>
+        <button class="secondary-button" id="new-key" aria-label="${addLabel}" title="${addLabel}">${icon('Plus',16)}<span>${addLabel}</span></button>
+      </div>
+      <div class="story-strip">
+        <div id="beat-markers" class="beat-markers"></div>
+        <div class="scrub-track"><input aria-label="${t('Klip konumu','Clip position')}" type="range" id="timeline" min="0" max="359" value="0" step="1"></div>
+        <div id="ticks">${Array.from({length:7},(_,i)=>'<span>'+two(2*i)+t(' sn',' s')+'</span>').join('')}</div>
+      </div>
+    </div>
+    <footer class="dialog-actions story-actions">
+      <button class="clear-story" id="remove-clip" ${!c.track?'hidden':''}>${icon('Trash2',16)}${t('Klibi sil','Delete clip')}</button>
+      <button class="secondary-button" id="export-clip">${icon('Download',16)}${t('Dışa aktar','Export')}</button>
+      <button class="primary-button" id="keep-clip">${icon('Check',17)}${t('Klibi kaydet','Save clip')}</button>
+    </footer>`)
   const action=k=>motion.querySelector('[data-action="'+k+'"]')
   const scrub=$('#timeline'),stamp=$('#clip-time'),markers=$('#beat-markers'),add=$('#new-key'),library=$('#templates'),play=action('clip-play'),screen=$('#story-canvas')
   const view=new StudioView(screen)
@@ -46,7 +102,7 @@ export function openStory(layer){
     action('k-delete').disabled=track.length<=2
     add.disabled=track.length>=maxPoses
     play.innerHTML=icon(playing?'Pause':'Play',16)
-    play.title=playing?'Duraklat':'Klibi oynat';play.setAttribute('aria-label',play.title)
+    play.title=playing?t('Duraklat','Pause'):playLabel;play.setAttribute('aria-label',play.title)
     $('#keys-panel').classList.toggle('acting',playing)
   }
   function remember(from){
@@ -80,7 +136,7 @@ export function openStory(layer){
   }
   function inspector(){
     const key=track[active]
-    $('#key-name').textContent='Poz '+two(active+1)+' / '+two(track.length)
+    $('#key-name').textContent=t('Poz ','Pose ')+two(active+1)+' / '+two(track.length)
     const time=$('#dial-frame')
     time.min=active?track[active-1].frame+1:0
     time.max=active?(track[active+1]?.frame??count)-1:359
@@ -235,11 +291,11 @@ export function openStory(layer){
     const data=cleanTrack(track)
     layer.close();layer.api.apply({track:data},{panel:false})
     if(exportAfter)layer.export('film')
-    else toast('Klip oyuncuya kaydedildi','Film')
+    else toast(t('Klip oyuncuya kaydedildi','Clip saved to player'),'Film')
   }
   $('#keep-clip').onclick=()=>save(false)
   $('#export-clip').onclick=()=>save(true)
-  $('#remove-clip').onclick=()=>{layer.close();layer.api.apply({track:null},{panel:false});toast('Özel klip kaldırıldı')}
+  $('#remove-clip').onclick=()=>{layer.close();layer.api.apply({track:null},{panel:false});toast(t('Özel klip kaldırıldı','Custom clip removed'))}
   library.value=c.track?'-1':'0'
   select(0)
   run.ready().then(()=>{
@@ -250,7 +306,7 @@ export function openStory(layer){
     loaded=true;dirty=true
     $('#story-loading').hidden=true
     raf=requestAnimationFrame(frame)
-  }).catch(()=>{if(alive)toast('Klip önizlemesi yüklenemedi','TriangleAlert')})
+  }).catch(()=>{if(alive)toast(t('Klip önizlemesi yüklenemedi','Could not load the clip preview'),'TriangleAlert')})
   layer.end=()=>{
     alive=false;cancelAnimationFrame(raf)
     view.dispose();view.renderer?.forceContextLoss()

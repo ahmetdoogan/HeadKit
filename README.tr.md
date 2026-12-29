@@ -4,7 +4,9 @@
 
 HeadKit, tarayıcıda futbolcu portreleri oluşturup canlandırabileceğin bir Three.js editörü. 24 hazır oyuncudan birini seçebilir, yüz hatlarını değiştirebilir veya tek seferde bir takım üretebilirsin. Kodla çizilen dokular, üç boyutlu yüz ve saç parçalarının üzerine yerleşir. Portreler ve kayıtlar cihazında kalır.
 
-![HeadKit mimik düzenleyicisi](docs/studio.jpg)
+Üst araç çubuğundaki **TR / EN** menüsünden dili değiştirebilirsin. İlk açılışta tarayıcı dili Türkçeyse Türkçe, diğer durumlarda İngilizce kullanılır. Tercihin bu cihazda saklanır. Dil değiştirirken oyuncun, pozun, açık sekmen ve toplu seçimlerin korunur.
+
+![HeadKit mimik düzenleyicisi](docs/studio-tr.jpg)
 
 ## Kurulum
 
@@ -17,11 +19,11 @@ npm ci
 npm start
 ```
 
-Tarayıcıda [localhost:3000](http://localhost:3000) adresini aç. Kaynak dosyaları değiştirirsen sunucuyu yeniden başlat.
+Tarayıcıda [localhost:3000](http://localhost:3000) adresini aç. Kaynak dosyaları değiştirirsen sunucuyu yeniden başlat. Belirli bir dilde açmak için adresin sonuna `?lang=tr` veya `?lang=en` ekleyebilirsin.
 
 - `npm run offline` ile uygulamayı, yazı tiplerini ve lisansları tek bir `dist/HeadKit.html` dosyasına alabilirsin. Bazı tarayıcılar yerel dosyalarda kayıt ve indirmeyi kısıtlayabilir.
 - `npm run build` komutu web sürümünü hazırlar. Sunucunda `public/` klasörünün içeriğini birlikte sun.
-- `npm test` ile yüz üretimini, kilitleri, mimikleri, hareketi, 3B parçaları, ZIP arşivlerini ve küçük görselleri kontrol edebilirsin.
+- `npm test` ile yüz üretimini, kilitleri, mimikleri, hareketi, 3B parçaları, ZIP arşivlerini, küçük görselleri ve dil geçişini kontrol edebilirsin.
 
 ## İlk kadronu oluştur
 
@@ -31,7 +33,7 @@ Tarayıcıda [localhost:3000](http://localhost:3000) adresini aç. Kaynak dosyal
 4. Kartların sol üst köşesinden istediğin oyuncuları işaretle. Hazır oyuncuları, yeni yüzleri ve kayıtlarını bir arada seçebilirsin. **Kadroya ekle** ile seçimlerini bu tarayıcıya kaydet.
 5. **ZIP indir** düğmesiyle seçtiğin portreleri PNG, düzenlenebilir JSON ya da ikisi birden olarak al. **Şeffaf arka plan** yalnızca PNG’yi etkiler.
 
-![Toplu üretim ve oyuncu seçimi](docs/batch.jpg)
+![Toplu üretim ve oyuncu seçimi](docs/batch-tr.jpg)
 
 ## Kayıt ve çıktı
 

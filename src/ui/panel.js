@@ -1,16 +1,22 @@
 import {icon,btn,esc,thumb,labels,categories,tileGroup,colorMap,$,$$,toast} from './design.js'
-import {groups,lineup,colors,defaults} from '../art/catalog.js'
+import {colors,defaults} from '../art/catalog.js'
+import {groups} from './options.js'
+import {t,lang} from './i18n.js'
 import {makeWorker} from './runner.js'
 import {mixButton} from './shuffle.js'
-import {clamp} from '../art/paint.js'
 import {controls,expression} from '../art/pose.js'
 
+const speeds={
+  tr:new Intl.NumberFormat('tr',{minimumFractionDigits:1,maximumFractionDigits:2}),
+  en:new Intl.NumberFormat('en',{minimumFractionDigits:1,maximumFractionDigits:2})
+}
+const percentages=new Set(['intensity','dirt','sweat','tears','redness','dye','lighting'])
 const slider=(key,label,v,lo=0,hi=100,step=1,display=valueText(key,v))=>
   '<label class="slider-setting" for="edit-'+key+'"><span>'+label+'<output id="out-'+key+'">'+display+'</output></span><input id="edit-'+key+'" data-slider="'+key+'" type="range" min="'+lo+'" max="'+hi+'" step="'+step+'" value="'+v+'" style="--filled:'+100*(v-lo)/(hi-lo)+'%"></label>'
 function valueText(k,v){
-  if(k==='speed')return (.5+Number(v)/100).toFixed(2).replace(/0$/,'').replace('.',',')+'×'
+  if(k==='speed')return speeds[lang].format(.5+Number(v)/100)+'×'
   if(k==='turn'||k==='nod')return Number(v)>0?'+'+v+'°':v+'°'
-  return k==='intensity'||k==='dirt'||k==='sweat'||k==='tears'||k==='redness'||k==='dye'||k==='lighting'?'%'+v:String(v)
+  return percentages.has(k)?t('%'+v,v+'%'):String(v)
 }
 function chips(k,c){
   return '<div class="chip-row">'+groups[k].map((label,i)=>'<button class="choice" data-field="'+k+'" data-option="'+i+'" aria-pressed="'+(c[k]===i)+'">'+esc(label)+'</button>').join('')+'</div>'
@@ -21,24 +27,38 @@ function swatches(k,c){
     const hue=v.toLowerCase(),label=labels[k]+' '+(i+1)+', '+hue
     return '<button class="swatch" aria-label="'+label+'" title="'+hue+'" data-field="'+k+'" data-option="'+hue+'" aria-pressed="'+(hue===current)+'" style="--swatch:'+hue+'"><i></i></button>'
   }).join('')
-  const linker=['hairColor','browColor','beardColor'].includes(k)?'<button class="link-color" data-link="'+k+'">'+icon('Link2',16)+(k==='hairColor'?'Kaş ve sakala uygula':'Saçla eşle')+'</button>':''
-  return '<div class="swatches">'+list+'<label class="swatch custom-color '+(!same?'manual':'')+'" style="--swatch:'+current+'"><i>'+icon('Plus',16,2)+'</i><input type="color" aria-label="Özel '+labels[k].toLocaleLowerCase('tr')+'" data-color="'+k+'" value="'+current+'"></label></div><div class="palette-caption">'+linker+'<span data-hex="'+k+'">'+current.toUpperCase()+'</span></div>'
+  const linkLabel=k==='hairColor'?t('Kaş ve sakala uygula','Apply to brows and beard'):t('Saçla eşle','Match hair')
+  const linker=['hairColor','browColor','beardColor'].includes(k)?'<button class="link-color" data-link="'+k+'">'+icon('Link2',16)+linkLabel+'</button>':''
+  const custom=t('Özel ','Custom ')+labels[k].toLocaleLowerCase(lang)
+  return '<div class="swatches">'+list+'<label class="swatch custom-color '+(!same?'manual':'')+'" style="--swatch:'+current+'"><i>'+icon('Plus',16,2)+'</i><input type="color" aria-label="'+custom+'" data-color="'+k+'" value="'+current+'"></label></div><div class="palette-caption">'+linker+'<span data-hex="'+k+'">'+current.toUpperCase()+'</span></div>'
+}
+const fineGroups=['Mouth and jaw','Eyes','Brows','Gaze and emotion']
+const fineLabels={
+  smile:'Smile',smirk:'Lip asymmetry',jaw:'Jaw opening',teeth:'Teeth visibility',
+  upper:'Upper lip',pout:'Pucker',narrow:'Narrow mouth',
+  blinkL:'Close left eye',blinkR:'Close right eye',squintL:'Squint left eye',squintR:'Squint right eye',
+  liftL:'Open left eye',liftR:'Open right eye',browL:'Lower left brow',browR:'Lower right brow',
+  angleL:'Left brow angle',angleR:'Right brow angle',lookX:'Horizontal gaze',lookY:'Vertical gaze',cry:'Tears'
 }
 function detail(c){
   const values=expression(c.expression,1,c)
   const options=groups.expression.map((label,i)=>'<option value="'+i+'" '+(i===c.expression?'selected':'')+'>'+esc(label)+(c.custom?.[i]?'  •':'')+'</option>').join('')
-  const section=(title,rows,index)=>'<section class="fine-group"><div class="fine-caption"><h3>'+title+'</h3><button data-reset-fine="'+index+'" aria-label="'+title+' ayarlarını sıfırla" title="Bu grubu sıfırla">'+icon('RotateCcw',14)+'</button></div><div class="fine-grid">'+
-    rows.map(([name,label,lo,hi])=>slider('pose-'+name,label,Math.round(100*values[name]),lo,hi)).join('')+'</div></section>'
-  return '<div class="fine-choice"><label for="fine-mood">Mimik</label><select class="pill-select" id="fine-mood">'+options+'</select></div>'+
-    '<p class="fine-description">Her ifade kendi ayarlarını saklar. Bu değişiklikler klipte de görünür.</p>'+
-    slider('intensity',labels.intensity,c.intensity)+controls.map(([name,rows],i)=>section(name,rows,i)).join('')
+  const section=([group,rows],index)=>{
+    const title=t(group,fineGroups[index])
+    const reset=t(title+' ayarlarını sıfırla','Reset '+title.toLowerCase())
+    return '<section class="fine-group"><div class="fine-caption"><h3>'+title+'</h3><button data-reset-fine="'+index+'" aria-label="'+reset+'" title="'+t('Bu grubu sıfırla','Reset this group')+'">'+icon('RotateCcw',14)+'</button></div><div class="fine-grid">'+
+      rows.map(([name,label,lo,hi])=>slider('pose-'+name,t(label,fineLabels[name]),Math.round(100*values[name]),lo,hi)).join('')+'</div></section>'
+  }
+  return '<div class="fine-choice"><label for="fine-mood">'+labels.expression+'</label><select class="pill-select" id="fine-mood">'+options+'</select></div>'+
+    '<p class="fine-description">'+t('Her ifade kendi ayarlarını saklar. Bu değişiklikler klipte de görünür.','Each expression keeps its own settings. Changes also appear in your clip.')+'</p>'+
+    slider('intensity',labels.intensity,c.intensity)+controls.map(section).join('')
 }
 function tiles(k,c,dynamic){
   const selected=c[k]
   return '<div class="tile-set tile-'+k+'" style="--columns:'+tileGroup[k]+'">'+groups[k].map((label,i)=>{
     const pending=k==='expression'&&dynamic.pending&&!dynamic[i]
     const img=k==='expression'&&dynamic[i]?dynamic[i]:pending?'':thumb(k,i)
-    return '<button class="tile" data-field="'+k+'" data-option="'+i+'" aria-pressed="'+(i===selected)+'" title="'+esc(label)+'"><span class="tile-pic'+(pending?' preparing':'')+'">'+(pending?icon('Smile',25):'')+(k==='expression'&&c.custom?.[i]?'<i class="custom-dot" title="Özel mimik"></i>':'')+'<img '+(img?'src="'+img+'" ':'')+'alt="" draggable="false" decoding="async" loading="'+(i<16?'eager':'lazy')+'"><span class="picked">'+icon('Check',11,3.4)+'</span></span><span class="caption">'+label+'</span></button>'
+    return '<button class="tile" data-field="'+k+'" data-option="'+i+'" aria-pressed="'+(i===selected)+'" title="'+esc(label)+'"><span class="tile-pic'+(pending?' preparing':'')+'">'+(pending?icon('Smile',25):'')+(k==='expression'&&c.custom?.[i]?'<i class="custom-dot" title="'+t('Özel mimik','Custom expression')+'"></i>':'')+'<img '+(img?'src="'+img+'" ':'')+'alt="" draggable="false" decoding="async" loading="'+(i<16?'eager':'lazy')+'"><span class="picked">'+icon('Check',11,3.4)+'</span></span><span class="caption">'+label+'</span></button>'
   }).join('')+'</div>'
 }
 export class Panel{
@@ -47,7 +67,7 @@ export class Panel{
     this.index=0;this.pages={};this.dynamic={}
     this.rail=$('#rail');this.core=$('#custom')
     this.scroll={}
-    this.rail.innerHTML=categories.map((c,i)=>'<button class="cat" data-cat="'+i+'" aria-label="'+c.title+'" aria-pressed="'+(i===0)+'">'+icon(c.icon,25,1.68)+'<span>'+c.name+'</span></button>').join('')
+    this.drawRail()
     this.rail.addEventListener('click',e=>{
       const el=e.target.closest('[data-cat]')
       if(!el)return
@@ -63,6 +83,18 @@ export class Panel{
     })
     this.core.addEventListener('focusout',()=>this.finalizeEdit())
     this.draw()
+  }
+  drawRail(){
+    this.rail.innerHTML=categories.map((c,i)=>'<button class="cat" data-cat="'+i+'" aria-label="'+c.title+'" aria-pressed="'+(i===this.index)+'">'+icon(c.icon,25,1.68)+'<span>'+c.name+'</span></button>').join('')
+  }
+  refreshLanguage(){
+    this.finalizeEdit()
+    const {scrollTop,scrollLeft}=this.rail
+    this.drawRail()
+    this.rail.scrollTop=scrollTop
+    this.rail.scrollLeft=scrollLeft
+    this.draw(true)
+    this.core.querySelector('[data-page][aria-pressed="true"]')?.scrollIntoView({block:'nearest',inline:'nearest'})
   }
   get cat(){return categories[this.index]}
   get page(){return this.pages[this.index]||0}
@@ -85,13 +117,24 @@ export class Panel{
     const c=this.c,h=this.api.run
     if(k==='fine')return detail(c)
     if(k==='intensity'||k==='speed')return slider(k,labels[k],c[k])
-    if(k==='gaze')return '<div class="check-line"><span>'+icon('Orbit',20)+'Otomatik dönüş</span><button aria-label="Otomatik dönüş" data-action="orbit" class="switch" aria-pressed="'+h.orbit+'"></button></div><div class="check-line"><span>'+icon('Activity',20)+'Animasyon</span><button aria-label="Animasyon" data-action="play" class="switch" aria-pressed="'+!h.paused+'"></button></div>'
-    if(k==='pupils')return '<div class="control-block"><div class="control-name">Göz yönü</div><div class="gaze-pad" aria-label="Göz yönü">'+Array.from({length:9},(_,i)=>{
-      let x=i%3-1,y=Math.floor(i/3)-1
-      const names=['Sol üst','Yukarı','Sağ üst','Sol','Merkez','Sağ','Sol alt','Aşağı','Sağ alt']
-      return '<button class="gaze" title="'+names[i]+'" aria-label="'+names[i]+'" data-look="'+x+','+y+'" aria-pressed="'+(Math.sign(h.lookX)===x&&Math.sign(h.lookY)===y)+'">'+(i===4?icon('Eye',25):'<span style="transform:rotate('+Math.atan2(y,x)+'rad)">'+icon('ArrowRight',20)+'</span>')+'</button>'
-    }).join('')+'</div></div>'
-    if(k==='angles')return slider('turn','Baş dönüşü',Math.round(h.angle),-26,26)+slider('nod','Baş eğimi',Math.round(h.pitch),-9,9)+'<button class="subtle-button" data-action="front">'+icon('ScanFace',17)+'Önden bak</button>'
+    if(k==='gaze'){
+      const toggle=(glyph,action,title,enabled)=>'<div class="check-line"><span>'+icon(glyph,20)+title+'</span><button aria-label="'+title+'" data-action="'+action+'" class="switch" aria-pressed="'+enabled+'"></button></div>'
+      return toggle('Orbit','orbit',t('Otomatik dönüş','Auto-rotate'),h.orbit)+toggle('Activity','play',t('Animasyon','Animation'),!h.paused)
+    }
+    if(k==='pupils'){
+      const title=t('Göz yönü','Eye direction')
+      const names=t(
+        ['Sol üst','Yukarı','Sağ üst','Sol','Merkez','Sağ','Sol alt','Aşağı','Sağ alt'],
+        ['Up left','Up','Up right','Left','Center','Right','Down left','Down','Down right']
+      )
+      return '<div class="control-block"><div class="control-name">'+title+'</div><div class="gaze-pad" role="group" aria-label="'+title+'">'+names.map((name,i)=>{
+        const x=i%3-1,y=Math.floor(i/3)-1
+        return '<button class="gaze" title="'+name+'" aria-label="'+name+'" data-look="'+x+','+y+'" aria-pressed="'+(Math.sign(h.lookX)===x&&Math.sign(h.lookY)===y)+'">'+(i===4?icon('Eye',25):'<span style="transform:rotate('+Math.atan2(y,x)+'rad)">'+icon('ArrowRight',20)+'</span>')+'</button>'
+      }).join('')+'</div></div>'
+    }
+    if(k==='angles')return slider('turn',t('Baş dönüşü','Head turn'),Math.round(h.angle),-26,26)+
+      slider('nod',t('Baş eğimi','Head tilt'),Math.round(h.pitch),-9,9)+
+      '<button class="subtle-button" data-action="front">'+icon('ScanFace',17)+t('Önden bak','Front view')+'</button>'
     const name=labels[k]
     if(tileGroup[k]){
       const header=this.fields.length>1&&k!=='expression'&&!(this.fields[0]===k&&['head','eye','brow','kit','backdrop','lips','mark','paint'].includes(k))
@@ -108,13 +151,13 @@ export class Panel{
     const main=this.cat,c=this.c
     const hasSecond=main.pages.length>1
     const first=this.fields[0]
-    const mainHeader='<div class="panel-heading"><h2>'+main.title+'</h2><div>'+btn('resetPage','RotateCcw','Bu sayfayı sıfırla','muted',18)+'</div></div>'
+    const mainHeader='<div class="panel-heading"><h2>'+main.title+'</h2><div>'+btn('resetPage','RotateCcw',t('Bu sayfayı sıfırla','Reset this tab'),'muted',18)+'</div></div>'
     const pages=hasSecond?'<div class="sub-tabs">'+main.pages.map((pg,i)=>'<button data-page="'+i+'" aria-pressed="'+(i===this.page)+'">'+pg[0]+'</button>').join('')+'</div>':''
     const fields=this.fields.filter(k=>k!=='intensity')
     this.previews()
     this.core.innerHTML='<header class="editor-header">'+mainHeader+pages+'</header><div class="options" id="options">'+fields.map(k=>this.field(k)).join('')+(first==='expression'?'<div class="mobile-intensity">'+this.field('intensity').replaceAll('edit-intensity','edit-smIntensity').replaceAll('out-intensity','out-smIntensity')+'</div>':'')+'</div>'+
        (first==='expression'?'<div class="intensity">'+this.field('intensity')+'</div>':'')+
-       '<footer class="edit-actions">'+mixButton()+'<button class="roster-button" data-action="save">'+icon('BookmarkPlus',18,2)+'Kadroya ekle</button></footer>'
+       '<footer class="edit-actions">'+mixButton()+'<button class="roster-button" data-action="save">'+icon('BookmarkPlus',18,2)+t('Kadroya ekle','Add to squad')+'</button></footer>'
     $('#options').scrollTop=this.scroll[this.stamp]||0
   }
   refreshControls(){
@@ -147,7 +190,7 @@ export class Panel{
     if(el.dataset.link){
       const k=el.dataset.link
       this.api.apply(k==='hairColor'?{browColor:this.c.hairColor,beardColor:this.c.hairColor}:{[k]:this.c.hairColor})
-      toast('Renkler eşleşti');return
+      toast(t('Renkler eşleşti','Colors matched'));return
     }
     if(el.dataset.field){
       const key=el.dataset.field,v=el.dataset.option
@@ -176,7 +219,7 @@ export class Panel{
     if(this.fields.includes('gaze')&&this.api.run.orbit)this.api.run.orbitToggle()
     if(Object.keys(patch).length)this.api.apply(patch)
     this.refreshControls()
-    toast('Sayfa sıfırlandı','RotateCcw')
+    toast(t('Sayfa sıfırlandı','Tab reset'),'RotateCcw')
   }
   finalizeEdit(){
     if(this.start){

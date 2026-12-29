@@ -6,6 +6,7 @@ import {model} from '../art/model.js'
 import {makeWorker} from './runner.js'
 import {release} from './video.js'
 import {filename} from './data.js'
+import {t} from './i18n.js'
 
 // One WebGL context per job. The worker can reuse an unchanged shirt or backdrop
 // by its ID, but the previous player's other textures must be released promptly.
@@ -25,7 +26,7 @@ export class PortraitBatch {
     const {worker,signal,level,density}=this
     if(!worker)return model(c,{res:level,density}).parts
     return new Promise((resolve,reject)=>{
-      const stop=()=>reject(new DOMException('İptal edildi','AbortError'))
+      const stop=()=>reject(new DOMException(t('İptal edildi','Canceled'),'AbortError'))
       signal.addEventListener('abort',stop,{once:true})
       const clean=()=>signal.removeEventListener('abort',stop)
       const fallback=()=>{
@@ -55,7 +56,7 @@ export class PortraitBatch {
     for(const [id,p] of this.buffer)if(!next.has(id))p.paint?.canvas?.close?.()
     this.buffer=next
     view.render(frame(c,0,{},false))
-    if(view.renderer?.getContext().isContextLost())throw Error('WebGL')
+    if(view.renderer?.getContext().isContextLost())throw Error(t('WebGL bağlantısı kesildi.','The WebGL context was lost.'))
     return view.canvas
   }
   dispose(){
@@ -86,7 +87,7 @@ export async function archivePlayers(players,{size,transparent,png,json},signal,
         const canvas=await renderer.render(c)
         if(signal.aborted)return
         const image=await new Promise(ok=>canvas.toBlob(ok,'image/png'))
-        if(!image?.size)throw Error('PNG')
+        if(!image?.size)throw Error(t('PNG oluşturulamadı.','Could not create the PNG.'))
         const file=new ZipPassThrough(stem+'.png')
         zip.add(file)
         file.push(new Uint8Array(await image.arrayBuffer()),true)
@@ -101,7 +102,7 @@ export async function archivePlayers(players,{size,transparent,png,json},signal,
       if(!png&&i%8===0)await new Promise(ok=>setTimeout(ok,0))
     }
     zip.end()
-    if(!complete)throw Error('ZIP')
+    if(!complete)throw Error(t('ZIP tamamlanamadı.','Could not finish the ZIP archive.'))
     return new Blob(chunks,{type:'application/zip'})
   }finally{
     if(!complete)zip.terminate()

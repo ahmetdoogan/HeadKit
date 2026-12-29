@@ -12,7 +12,7 @@
     "build": "node tools/build.js",
     "prestart": "npm run build",
     "start": "node tools/server.js",
-    "test": "node tests/casting.js && node tests/motion.js && node tests/mesh.js && node tests/shuffle-plus.js && node tests/batch.js && node tests/wink.js",
+    "test": "node tests/casting.js && node tests/motion.js && node tests/mesh.js && node tests/shuffle-plus.js && node tests/batch.js && node tests/wink.js && node tests/i18n.js",
     "offline": "npm run build && node tools/offline.js",
     "thumbs": "node --expose-gc tools/thumbs.js"
   },

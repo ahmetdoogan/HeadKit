@@ -373,3 +373,36 @@ input[type=range]::-moz-range-thumb{height:14px;width:14px;background:#faf8f4;bo
 .tile-pic.preparing::after{background:linear-gradient(105deg,transparent 30%,#ffffff0b 50%,transparent 70%) 180% 50%/280% 100%;animation:prepare 1.2s linear infinite}
 @keyframes prepare{to{background-position:-90% 50%}}
 
+
+/* The native menu keeps language selection usable on touch screens and keyboards. */
+.language-picker{
+ position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;
+ height:34px;gap:6px;margin-right:9px;padding-inline:10px 7px;border:1px solid #ffffff24;
+ border-radius:9px;color:#e0e4fa;font-size:12px;font-weight:800;letter-spacing:.035em;
+ background:#ffffff08;transition:background-color .16s,border-color .16s
+}
+.language-picker:hover,.language-picker:focus-within{background:#ffffff13;border-color:#ffffff55}
+.language-picker:focus-within{outline:2px solid var(--hi);outline-offset:2px}
+.language-picker .g-ChevronDown{opacity:.75}
+.language-picker select{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:16px}
+.language-picker option{background:#17181b;color:#fff}
+@media(max-width:1060px){
+ .language-picker{margin-right:5px;gap:4px;padding-inline:7px 5px}
+}
+@media(max-width:620px){
+ .language-picker{padding:0 5px;margin-right:3px;height:32px;gap:2px;font-size:11px;border-radius:7px}
+ .language-picker .g-Earth{display:none}
+}
+@media(max-width:374px){
+ .wordmark{font-size:18px}
+ .language-picker{padding:0 4px;margin-right:1px}
+ .language-picker .g-ChevronDown{width:10px}
+}
+@media(max-width:339px){
+ .wordmark span{display:none}
+ .wordmark svg{font-size:24px}
+}
+@media(max-width:470px),(max-width:860px) and (max-height:520px) and (orientation:landscape){
+ :lang(en) .editor-header .panel-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ :lang(en) .editor-header .sub-tabs{justify-content:space-evenly;gap:10px}
+}

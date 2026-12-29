@@ -226,6 +226,10 @@ progress::-webkit-progress-value{background:var(--accent);border-radius:6px;tran
   .story-actions{padding-block:10px}
   .story-actions .primary-button,.story-actions .secondary-button{min-height:36px}
 }
+@media(max-width:424px){
+  #new-key{min-width:32px}
+  #new-key span{display:none}
+}
 @media(max-width:458px){
   .export-button span{display:none}
   .topbar{gap:5px;padding-inline:11px}

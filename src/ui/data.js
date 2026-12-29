@@ -1,5 +1,6 @@
 import {defaults,sanitize} from '../art/catalog.js'
 import {uniqueKey} from './design.js'
+import {t} from './i18n.js'
 const draftKey='forma.studio.v2', squadKey='forma.team.v2'
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 function write(key,value){
@@ -11,7 +12,7 @@ export function download(blob,name){
   document.body.appendChild(a);a.click();a.remove()
   setTimeout(()=>URL.revokeObjectURL(url),30000)
 }
-export const filename=c=>(c.name||'futbolcu').toLocaleLowerCase('tr').replace(/[^a-z0-9öçşğüı-]+/gi,'-').replace(/-+$/,'')+'-'+String(c.number).padStart(2,'0')
+export const filename=c=>(c.name||t('futbolcu','player')).toLocaleLowerCase('tr').replace(/[^a-z0-9öçşğüı-]+/gi,'-').replace(/-+$/,'')+'-'+String(c.number).padStart(2,'0')
 export function downloadJSON(c){download(new Blob([JSON.stringify(c,null,2)],{type:'application/json'}),filename(c)+'.json')}
 export const list=()=>read(squadKey,[]).filter(x=>x&&x.data&&typeof x.id==='string').map(x=>({...x,data:sanitize(x.data)}))
 export class History{

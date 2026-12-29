@@ -1,22 +1,23 @@
 import {cast} from '../art/casting.js'
-import {groups} from '../art/catalog.js'
+import {groups} from './options.js'
+import {t} from './i18n.js'
 import {mix} from '../art/paint.js'
 import {icon,$,$$} from './design.js'
 
 const sections=[
-  ['face','Yüz ve çene','head width height jawWidth chin cheek forehead'],
-  ['skin','Ten','skin skinDetail age'],
-  ['ear','Kulak ve boyun','ears earSize earHeight neck neckLength'],
-  ['hair','Saç','hair hairColor hairSize side hairDesign tipColor dye'],
-  ['eye','Göz','eye eyeSize eyeHeight eyeGap eyeTilt iris lid eyeColor'],
-  ['brow','Kaş','brow browColor browThick browGap browHeight notch'],
-  ['nose','Burun','nose noseWidth noseLength noseBridge noseTip'],
-  ['mouth','Ağız','lips mouthWidth mouthHeight lipSize lipTone'],
-  ['beard','Sakal ve bıyık','beard stash beardColor beardLength beardDensity stashSize'],
-  ['gear','Aksesuar','eyewear mask jewel jewelSide piercing band neckwear accent'],
-  ['state','Maç hâli','sweat dirt redness tears mark markSide paint'],
-  ['mood','Mimik','expression intensity idle']
-].map(([key,name,keys])=>({key,name,fields:keys.split(' ')}))
+  ['face','Yüz ve çene','Face and jaw','head width height jawWidth chin cheek forehead'],
+  ['skin','Ten','Skin','skin skinDetail age'],
+  ['ear','Kulak ve boyun','Ears and neck','ears earSize earHeight neck neckLength'],
+  ['hair','Saç','Hair','hair hairColor hairSize side hairDesign tipColor dye'],
+  ['eye','Göz','Eyes','eye eyeSize eyeHeight eyeGap eyeTilt iris lid eyeColor'],
+  ['brow','Kaş','Brows','brow browColor browThick browGap browHeight notch'],
+  ['nose','Burun','Nose','nose noseWidth noseLength noseBridge noseTip'],
+  ['mouth','Ağız','Mouth','lips mouthWidth mouthHeight lipSize lipTone'],
+  ['beard','Sakal ve bıyık','Beard and mustache','beard stash beardColor beardLength beardDensity stashSize'],
+  ['gear','Aksesuar','Accessories','eyewear mask jewel jewelSide piercing band neckwear accent'],
+  ['state','Maç hâli','Match effects','sweat dirt redness tears mark markSide paint'],
+  ['mood','Mimik','Expression','expression intensity idle']
+].map(([key,tr,en,keys])=>({key,tr,en,fields:keys.split(' ')}))
 const store='forma.shuffle.v1'
 const backgroundStore='forma.shuffle.background.v1'
 const scenes=groups.backdrop.map((_,i)=>i)
@@ -73,19 +74,21 @@ function mixPortrait(c){
   return fallback
 }
 export function mixButton(){
-  const tip=keep.size?keep.size+' bölümü koru · Karıştırma ayarları':'Karıştırma ayarları'
+  const title=t('Karıştırma ayarları','Shuffle settings')
+  const count=t(keep.size+' bölümü koru',keep.size+(keep.size===1?' section locked':' sections locked'))
+  const tip=keep.size?count+' · '+title:title
   const inner=keep.size?icon('Lock',14,2.1)+'<b>'+keep.size+'</b>':icon('SlidersHorizontal',16,2)
-  return '<div class="mix-tools"><button data-action="shuffle" class="shuffle">'+icon('Shuffle',17,2)+'Karıştır</button><button type="button" aria-label="'+tip+'" title="'+tip+'" data-action="mixSettings" class="mix-settings" data-count="'+keep.size+'">'+inner+'</button></div>'
+  return '<div class="mix-tools"><button data-action="shuffle" class="shuffle">'+icon('Shuffle',17,2)+t('Karıştır','Shuffle')+'</button><button type="button" aria-label="'+tip+'" title="'+tip+'" data-action="mixSettings" class="mix-settings" data-count="'+keep.size+'">'+inner+'</button></div>'
 }
 export function mixSettings(dialogs){
   const current=new Set(keep)
   let background=shuffleBackground()
-  const buttons=sections.map(({key,name})=>'<button class="keep-choice" data-protect="'+key+'"><i></i>'+name+'</button>').join('')
+  const buttons=sections.map(({key,tr,en})=>'<button class="keep-choice" data-protect="'+key+'"><i></i>'+t(tr,en)+'</button>').join('')
   const html='<div class="keep-body"><p></p>'+
-    '<button type="button" role="switch" id="shuffle-background" aria-labelledby="shuffle-background-label" aria-describedby="shuffle-background-hint"><span><b id="shuffle-background-label">Arka planı da karıştır</b><small id="shuffle-background-hint">Sahne ve renk değişir. Işık ve numara korunur.</small></span><i class="switch" aria-hidden="true"></i></button>'+
-    '<div class="keep-grid">'+buttons+'</div><div class="keep-foot"><button id="keep-invert">'+icon('RefreshCw',14)+'Tersini seç</button><button id="keep-none">Seçimi temizle</button></div></div>'+
-    '<footer class="dialog-actions"><button class="secondary-button" data-action="close">Vazgeç</button><button class="primary-button" id="keep-apply">'+icon('Check',17,2.4)+'Uygula</button></footer>'
-  const dialog=dialogs.open('keep-dialog','Karıştırma ayarları',html)
+    '<button type="button" role="switch" id="shuffle-background" aria-labelledby="shuffle-background-label" aria-describedby="shuffle-background-hint"><span><b id="shuffle-background-label">'+t('Arka planı da karıştır','Shuffle background')+'</b><small id="shuffle-background-hint">'+t('Sahne ve renk değişir. Işık ve numara korunur.','Changes the scene and color. Keeps the lighting and shirt number.')+'</small></span><i class="switch" aria-hidden="true"></i></button>'+
+    '<div class="keep-grid">'+buttons+'</div><div class="keep-foot"><button id="keep-invert">'+icon('RefreshCw',14)+t('Tersini seç','Invert selection')+'</button><button id="keep-none">'+t('Seçimi temizle','Clear selection')+'</button></div></div>'+
+    '<footer class="dialog-actions"><button class="secondary-button" data-action="close">'+t('Vazgeç','Cancel')+'</button><button class="primary-button" id="keep-apply">'+icon('Check',17,2.4)+t('Uygula','Apply')+'</button></footer>'
+  const dialog=dialogs.open('keep-dialog',t('Karıştırma ayarları','Shuffle settings'),html)
   function sync(){
     const full=current.size===all.length
     for(const el of $$('.keep-choice')){
@@ -97,7 +100,9 @@ export function mixSettings(dialogs){
     $('#keep-none').disabled=!current.size
     $('#keep-invert').disabled=!current.size
     $('#shuffle-background').setAttribute('aria-checked',String(background))
-    $('.keep-body p').textContent=full?'Karıştırmak için en az bir kilidi aç.':'Korumak istediğin bölümleri kilitle. Oyuncu bilgileri, forma ve klip her zaman korunur.'
+    $('.keep-body p').textContent=full
+      ?t('Karıştırmak için en az bir kilidi aç.','Unlock at least one section to shuffle.')
+      :t('Korumak istediğin bölümleri kilitle. Oyuncu bilgileri, forma ve klip her zaman korunur.','Lock the sections you want to keep. Player details, kit and clip always stay the same.')
   }
   dialog.onclick=e=>{
     const el=e.target.closest('button')

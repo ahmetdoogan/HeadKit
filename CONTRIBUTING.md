@@ -13,6 +13,12 @@ Include the browser, device, steps and expected result. For a portrait problem, 
 3. Run `npm test` and `npm run offline`. For a change to the editor, try both a narrow phone layout and a desktop layout.
 4. Open a pull request explaining what changed and how you checked it. Include before and after images for visual changes.
 
+## Language and player data
+
+Use `t(turkish, english)` from `src/ui/i18n.js` for interface text, including accessible labels and messages. Evaluate the text when the control renders. Try both languages using the toolbar menu. To add a portrait option, append its name in `src/art/catalog.js` and its English label at the same index in `src/ui/options.js`. Saved player files refer to these indices. Keep user-entered names intact.
+
+## Artwork and export
+
 For portraits, check the front and both side views, blinking and a wide smile. Preserve existing player JSON where possible. New catalogue entries should keep previous indices stable. Regenerate affected thumbnails with a command such as `npm run thumbs -- hair`.
 
 For selection and ZIP changes, try selecting across tabs, cancelling a download and reloading an exported JSON. Confirm that a transparent PNG keeps its alpha channel.

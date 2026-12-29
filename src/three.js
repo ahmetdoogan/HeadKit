@@ -90,7 +90,7 @@ export class StudioView{
         const group=this.groups[key]=new THREE.Group()
         group.name=key;this.scene.add(group)
       }
-    }else if(requireWebGL)throw Error('WebGL 2 yok')
+    }else if(requireWebGL)throw Error('WebGL 2 unavailable')
     this.configure({})
   }
   assign(parts){

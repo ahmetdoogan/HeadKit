@@ -1,3 +1,4 @@
+import {t} from './i18n.js'
 import {StudioView} from '../three.js'
 import {StudioModel} from '../art/cache.js'
 import {frame,combine,expression,idleMotion,rest} from '../art/pose.js'
@@ -60,7 +61,7 @@ export class Runner{
   }
   fallback(error){
     if(!this.worker)return
-    console.warn('Yerel model hazırlayıcısı etkin',error)
+    console.warn(t('Yerel model hazırlayıcısı etkin','Using the local model builder'),error)
     this.worker.terminate();this.worker=null
     this.working=false;this.set(this.data,true)
   }
@@ -110,7 +111,7 @@ export class Runner{
       if(!this.working&&this.seq===this.complete&&this.view.parts)return this
       await new Promise(resolve=>requestAnimationFrame(resolve))
     }
-    throw Error('Model yüklenemedi')
+    throw Error(t('Model yüklenemedi','Could not load the model'))
   }
   notify(){this.dirty=true;this.opts.controls?.()}
   setPose(angle,pitch=this.pitch){

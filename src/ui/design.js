@@ -1,3 +1,4 @@
+import {t,lang,onLanguageChange} from './i18n.js'
 import {
   Undo2,Redo2,BookmarkPlus,Bookmark,Download,ChevronDown,ChevronRight,ChevronLeft,ChevronUp,ArrowLeft,ArrowRight,ArrowUpRight,
   Settings2,UsersRound,UserRound,UserRoundPen,UserRoundPlus,PenLine,SquarePen,ScanFace,Smile,SmilePlus,Glasses,Shirt,Eye,
@@ -33,60 +34,68 @@ export const threeLogo='<svg width="21" height="21" viewBox="0 0 24 24" fill="no
 export const $=q=>document.querySelector(q)
 export const $$=q=>[...document.querySelectorAll(q)]
 export const btn=(action,glyph,title,cls='',size=19)=>'<button type="button" class="icon-button '+cls+'" data-action="'+action+'" aria-label="'+esc(title)+'" title="'+esc(title)+'">'+icon(glyph,size)+'</button>'
-export const thumb=(key,index)=>window.__HEADKIT_THUMBS__?.[key+'-'+index]||'thumbs/'+key+'-'+index+'.webp'
-export const locale=s=>String(s).toLocaleUpperCase('tr')
+export const thumb=(key,index)=>globalThis.__HEADKIT_THUMBS__?.[key+'-'+index]||'thumbs/'+key+'-'+index+'.webp'
+export const playerName=(name,country)=>String(name).toLocaleUpperCase(country==='TR'?'tr':'en')
 export function flag(cc){return [...cc].map(a=>String.fromCodePoint(127397+a.charCodeAt(0))).join('')}
-const rnames=typeof Intl.DisplayNames==='function'?new Intl.DisplayNames(['tr'],{type:'region'}):null
+const regionNames=()=>typeof Intl.DisplayNames==='function'?new Intl.DisplayNames([lang],{type:'region'}):null
+let rnames=regionNames()
 export function region(cc){try{return rnames?.of(cc)||cc}catch{return cc}}
 export function countries(){
   const set='TR IE SN GH NG ML CM CI BR AR UY CO CL US MX MA EG DZ TN ZA GB FR ES DE IT PT NL BE DK SE HR SI NO FI PL CZ CH RS RU UA GR CY AT SK GE AL BA BG HU RO LV LT IS JP KR CN IN AU NZ KZ AZ IR QA SA AE MX CA CR PE ES VE PY EC JM CU NI DO CR HN SV PA GT KE TZ UG RW ET ZA LY NE BF GA BJ ZM ZW CM GN GQ CD CG AO CV MV KM SA PS JO LB IL IQ BY MT AM MK MD MC XK ME LI LU LV EE TJ TM UZ KG KW SY BH OM PK ID SG TH VN NP MY PH HK TW BD LK MN FJ BF'.split(' ')
-  return [...new Set(set)].sort((a,b)=>region(a).localeCompare(region(b),'tr'))
+  return [...new Set(set)].sort((a,b)=>region(a).localeCompare(region(b),lang))
 }
-export const categories=[
-  {id:'mood',name:'Mimik',title:'Mimikler',icon:'Smile',pages:[
-    ['İfadeler','expression','intensity'],['Hareket','idle','speed','gaze'],['Bakış','pupils','angles'],['İnce ayar','fine']
+const makeCategories=()=>[
+  {id:'mood',name:t('Mimik','Mood'),title:t('Mimikler','Expressions'),icon:'Smile',pages:[
+    [t('İfadeler','Moods'),'expression','intensity'],[t('Hareket','Motion'),'idle','speed','gaze'],[t('Bakış','Gaze'),'pupils','angles'],[t('İnce ayar','Fine-tune'),'fine']
   ]},
-  {id:'face',name:'Yüz',title:'Yüz',icon:'Face',pages:[
-    ['Yapı','head','width','height','forehead','cheek','jawWidth','chin'],['Ten','skin','skinDetail','age'],['Kulak','ears','earSize','earHeight'],['Boyun','neck','neckLength','neckwear']
+  {id:'face',name:t('Yüz','Face'),title:t('Yüz','Face'),icon:'Face',pages:[
+    [t('Yapı','Shape'),'head','width','height','forehead','cheek','jawWidth','chin'],[t('Ten','Skin'),'skin','skinDetail','age'],[t('Kulak','Ears'),'ears','earSize','earHeight'],[t('Boyun','Neck'),'neck','neckLength','neckwear']
   ]},
-  {id:'hair',name:'Saç',title:'Saç',icon:'Hair',pages:[
-    ['Model','hair'],['Renk','hairColor','dye','tipColor'],['Detay','hairSize','side','hairDesign']
+  {id:'hair',name:t('Saç','Hair'),title:t('Saç','Hair'),icon:'Hair',pages:[
+    [t('Model','Style'),'hair'],[t('Renk','Color'),'hairColor','dye','tipColor'],[t('Detay','Details'),'hairSize','side','hairDesign']
   ]},
-  {id:'eye',name:'Göz, kaş',title:'Göz ve kaş',icon:'Eyebrow',pages:[
-    ['Göz','eye','eyeColor'],['Ölçüler','eyeSize','eyeHeight','eyeGap','eyeTilt','iris','lid'],['Kaş','brow','browColor'],['Kaş detayı','browThick','browHeight','browGap','notch']
+  {id:'eye',name:t('Göz, kaş','Eyes'),title:t('Göz ve kaş','Eyes and brows'),icon:'Eyebrow',pages:[
+    [t('Göz','Eyes'),'eye','eyeColor'],[t('Ölçüler','Size'),'eyeSize','eyeHeight','eyeGap','eyeTilt','iris','lid'],[t('Kaş','Brows'),'brow','browColor'],[t('Kaş detayı','Brow details'),'browThick','browHeight','browGap','notch']
   ]},
-  {id:'nose',name:'Burun',title:'Burun',icon:'Nose',pages:[
-    ['Model','nose'],['Ölçüler','noseWidth','noseLength','noseBridge','noseTip']
+  {id:'nose',name:t('Burun','Nose'),title:t('Burun','Nose'),icon:'Nose',pages:[
+    [t('Model','Shape'),'nose'],[t('Ölçüler','Size'),'noseWidth','noseLength','noseBridge','noseTip']
   ]},
-  {id:'mouth',name:'Ağız',title:'Ağız',icon:'Mouth',pages:[
-    ['Dudak','lips'],['Ölçüler','mouthWidth','mouthHeight','lipSize','lipTone']
+  {id:'mouth',name:t('Ağız','Mouth'),title:t('Ağız','Mouth'),icon:'Mouth',pages:[
+    [t('Dudak','Lips'),'lips'],[t('Ölçüler','Size'),'mouthWidth','mouthHeight','lipSize','lipTone']
   ]},
-  {id:'beard',name:'Sakal',title:'Sakal ve bıyık',icon:'Beard',pages:[
-    ['Sakal','beard'],['Bıyık','stash'],['Renk ve boy','beardColor','beardLength','beardDensity','stashSize']
+  {id:'beard',name:t('Sakal','Beard'),title:t('Sakal ve bıyık','Beard and mustache'),icon:'Beard',pages:[
+    [t('Sakal','Beard'),'beard'],[t('Bıyık','Mustache'),'stash'],[t('Renk ve boy','Color and length'),'beardColor','beardLength','beardDensity','stashSize']
   ]},
-  {id:'gear',name:'Aksesuar',title:'Aksesuar',icon:'Glasses',pages:[
-    ['Gözlük','eyewear'],['Maske','mask'],['Takı','jewel','jewelSide','piercing'],['Baş, boyun','band','neckwear','accent']
+  {id:'gear',name:t('Aksesuar','Gear'),title:t('Aksesuar','Accessories'),icon:'Glasses',pages:[
+    [t('Gözlük','Glasses'),'eyewear'],[t('Maske','Mask'),'mask'],[t('Takı','Jewelry'),'jewel','jewelSide','piercing'],[t('Baş, boyun','Head and neck'),'band','neckwear','accent']
   ]},
-  {id:'kit',name:'Forma',title:'Forma',icon:'Shirt',pages:[
-    ['Tasarım','kit','kitColor','trim'],['Yaka','collar'],['Arka plan','backdrop','showNumber','bgColor','lighting']
+  {id:'kit',name:t('Forma','Kit'),title:t('Forma','Kit'),icon:'Shirt',pages:[
+    [t('Tasarım','Design'),'kit','kitColor','trim'],[t('Yaka','Collar'),'collar'],[t('Arka plan','Background'),'backdrop','showNumber','bgColor','lighting']
   ]},
-  {id:'state',name:'Maç hâli',title:'Maç hâli',icon:'Bandage',pages:[
-    ['Durum','sweat','dirt','redness','tears'],['İzler','mark','markSide'],['Boya','paint','kitColor','trim']
+  {id:'state',name:t('Maç hâli','Match'),title:t('Maç hâli','Match effects'),icon:'Bandage',pages:[
+    [t('Durum','Condition'),'sweat','dirt','redness','tears'],[t('İzler','Marks'),'mark','markSide'],[t('Boya','Face paint'),'paint','kitColor','trim']
   ]}
 ]
-export const labels={
-  head:'Yüz şekli',expression:'Mimik',intensity:'İfade şiddeti',idle:'Bekleme hareketi',speed:'Hız',skin:'Ten rengi',skinDetail:'Cilt detayı',
-  width:'Yüz genişliği',height:'Yüz uzunluğu',jawWidth:'Çene genişliği',chin:'Çene ucu',cheek:'Elmacık kemikleri',forehead:'Alın genişliği',neck:'Boyun kalınlığı',
-  neckLength:'Boyun uzunluğu',age:'Yaş çizgileri',ears:'Kulak yapısı',earSize:'Boyut',earHeight:'Yükseklik',
-  hair:'Saç modeli',hairColor:'Saç rengi',hairSize:'Hacim',side:'Yan uzunluk',hairDesign:'Tıraş çizgisi',tipColor:'Uç rengi',dye:'Uç boyası',
-  eye:'Göz yapısı',eyeColor:'Göz rengi',eyeSize:'Göz boyutu',eyeHeight:'Göz yüksekliği',eyeGap:'Göz aralığı',eyeTilt:'Göz eğimi',iris:'İris boyutu',lid:'Kapak çizgisi',
-  brow:'Kaş yapısı',browColor:'Kaş rengi',browHeight:'Kaş yüksekliği',browThick:'Kaş kalınlığı',browGap:'Kaş aralığı',notch:'Kaş çizgisi',
-  nose:'Burun tipi',noseWidth:'Genişlik',noseLength:'Uzunluk',noseBridge:'Burun köprüsü',noseTip:'Burun ucu',
-  lips:'Dudak yapısı',mouthWidth:'Genişlik',mouthHeight:'Yükseklik',lipSize:'Dudak kalınlığı',lipTone:'Dudak tonu',beard:'Sakal modeli',beardColor:'Sakal ve bıyık rengi',beardLength:'Sakal uzunluğu',beardDensity:'Sakal yoğunluğu',stash:'Bıyık modeli',stashSize:'Bıyık boyutu',
-  eyewear:'Gözlük',mask:'Koruyucu maske',jewel:'Küpe',jewelSide:'Küpe konumu',piercing:'Piercing',band:'Baş aksesuarı',neckwear:'Boyun aksesuarı',accent:'Aksesuar rengi',
-  mark:'Yara ve iz',markSide:'Taraf',paint:'Yüz boyası',sweat:'Ter',dirt:'Çamur',redness:'Kızarıklık',tears:'Gözyaşı',
-  kit:'Desen',collar:'Yaka modeli',kitColor:'Ana renk',trim:'İkinci renk',backdrop:'Sahne',bgColor:'Arka plan rengi',showNumber:'Forma numarasını göster',lighting:'Hacim ışığı'
-}
+const makeLabels=()=>({
+  head:t('Yüz şekli','Face shape'),expression:t('Mimik','Expression'),intensity:t('İfade şiddeti','Expression intensity'),idle:t('Bekleme hareketi','Idle motion'),speed:t('Hız','Speed'),skin:t('Ten rengi','Skin tone'),skinDetail:t('Cilt detayı','Skin details'),
+  width:t('Yüz genişliği','Face width'),height:t('Yüz uzunluğu','Face length'),jawWidth:t('Çene genişliği','Jaw width'),chin:t('Çene ucu','Chin'),cheek:t('Elmacık kemikleri','Cheekbones'),forehead:t('Alın genişliği','Forehead width'),neck:t('Boyun kalınlığı','Neck width'),
+  neckLength:t('Boyun uzunluğu','Neck length'),age:t('Yaş çizgileri','Age lines'),ears:t('Kulak yapısı','Ear shape'),earSize:t('Boyut','Size'),earHeight:t('Yükseklik','Height'),
+  hair:t('Saç modeli','Hairstyle'),hairColor:t('Saç rengi','Hair color'),hairSize:t('Hacim','Volume'),side:t('Yan uzunluk','Side length'),hairDesign:t('Tıraş çizgisi','Shaved lines'),tipColor:t('Uç rengi','Tip color'),dye:t('Uç boyası','Dyed tips'),
+  eye:t('Göz yapısı','Eye shape'),eyeColor:t('Göz rengi','Eye color'),eyeSize:t('Göz boyutu','Eye size'),eyeHeight:t('Göz yüksekliği','Eye height'),eyeGap:t('Göz aralığı','Eye spacing'),eyeTilt:t('Göz eğimi','Eye tilt'),iris:t('İris boyutu','Iris size'),lid:t('Kapak çizgisi','Eyelid crease'),
+  brow:t('Kaş yapısı','Brow shape'),browColor:t('Kaş rengi','Brow color'),browHeight:t('Kaş yüksekliği','Brow height'),browThick:t('Kaş kalınlığı','Brow thickness'),browGap:t('Kaş aralığı','Brow spacing'),notch:t('Kaş çizgisi','Brow slit'),
+  nose:t('Burun tipi','Nose shape'),noseWidth:t('Genişlik','Width'),noseLength:t('Uzunluk','Length'),noseBridge:t('Burun köprüsü','Bridge'),noseTip:t('Burun ucu','Tip'),
+  lips:t('Dudak yapısı','Lip shape'),mouthWidth:t('Genişlik','Width'),mouthHeight:t('Yükseklik','Height'),lipSize:t('Dudak kalınlığı','Lip thickness'),lipTone:t('Dudak tonu','Lip color'),beard:t('Sakal modeli','Beard style'),beardColor:t('Sakal ve bıyık rengi','Beard and mustache color'),beardLength:t('Sakal uzunluğu','Beard length'),beardDensity:t('Sakal yoğunluğu','Beard density'),stash:t('Bıyık modeli','Mustache style'),stashSize:t('Bıyık boyutu','Mustache size'),
+  eyewear:t('Gözlük','Glasses'),mask:t('Koruyucu maske','Protective mask'),jewel:t('Küpe','Earrings'),jewelSide:t('Küpe konumu','Earring placement'),piercing:t('Piercing','Piercing'),band:t('Baş aksesuarı','Headwear'),neckwear:t('Boyun aksesuarı','Neckwear'),accent:t('Aksesuar rengi','Accessory color'),
+  mark:t('Yara ve iz','Injuries and scars'),markSide:t('Taraf','Side'),paint:t('Yüz boyası','Face paint'),sweat:t('Ter','Sweat'),dirt:t('Çamur','Mud'),redness:t('Kızarıklık','Redness'),tears:t('Gözyaşı','Tears'),
+  kit:t('Desen','Pattern'),collar:t('Yaka modeli','Collar style'),kitColor:t('Ana renk','Primary color'),trim:t('İkinci renk','Secondary color'),backdrop:t('Sahne','Scene'),bgColor:t('Arka plan rengi','Background color'),showNumber:t('Forma numarasını göster','Show shirt number'),lighting:t('Hacim ışığı','Lighting strength')
+})
+export let categories=makeCategories()
+export let labels=makeLabels()
+onLanguageChange(()=>{
+  rnames=regionNames()
+  categories=makeCategories()
+  labels=makeLabels()
+})
 export const colorMap={skin:'skin',hairColor:'hair',eyeColor:'eyes',browColor:'hair',beardColor:'hair',tipColor:'hair',accent:'accent',kitColor:'kit',trim:'kit',bgColor:'kit'}
 export const tileGroup={head:4,eye:3,brow:3,expression:4,hair:4,skinDetail:3,nose:4,lips:4,beard:4,stash:4,eyewear:3,neckwear:3,mark:4,piercing:3,ears:3,mask:3,jewel:4,paint:3,kit:3,collar:3,backdrop:3,band:4,hairDesign:3,notch:3}
 export function uniqueKey(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2)}
