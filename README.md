@@ -1,6 +1,6 @@
 ![HeadKit — Football portrait studio](docs/headkit.jpg)
 
-[**Türkçe**](README.tr.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+[**Try the live demo →**](https://ahmetdoogan.github.io/HeadKit/?lang=en) · [Türkçe](README.tr.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
 HeadKit is a browser-based character editor for illustrated football portraits. Start from one of 24 players, turn the head, change the expression, or generate a whole squad. The artwork is drawn in code on layered 3D meshes and rendered with Three.js.
 

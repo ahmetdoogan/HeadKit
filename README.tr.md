@@ -1,6 +1,6 @@
 ![HeadKit futbolcu portre stüdyosu](docs/headkit-tr.jpg)
 
-[English](README.md) · [Katkı rehberi](CONTRIBUTING.md) · [MIT lisansı](LICENSE)
+[**Canlı demoyu aç →**](https://ahmetdoogan.github.io/HeadKit/?lang=tr) · [English](README.md) · [Katkı rehberi](CONTRIBUTING.md) · [MIT lisansı](LICENSE)
 
 HeadKit, tarayıcıda futbolcu portreleri oluşturup canlandırabileceğin bir Three.js editörü. 24 hazır oyuncudan birini seçebilir, yüz hatlarını değiştirebilir veya tek seferde bir takım üretebilirsin. Kodla çizilen dokular, üç boyutlu yüz ve saç parçalarının üzerine yerleşir. Portreler ve kayıtlar cihazında kalır.
 
